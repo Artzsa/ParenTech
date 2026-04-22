@@ -75,8 +75,6 @@ async function getDashboardData() {
     child: {
       ...child,
       birthdate: child.birthdate.toISOString(),
-      createdAt: child.createdAt.toISOString(),
-      updatedAt: child.updatedAt.toISOString(),
     },
     ageMonths,
     ageFormatted: formatAge(ageMonths),

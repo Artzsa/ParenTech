@@ -27,8 +27,6 @@ export default async function GrowthPage() {
       child={{
         ...child,
         birthdate: child.birthdate.toISOString(),
-        createdAt: child.createdAt.toISOString(),
-        updatedAt: child.updatedAt.toISOString(),
       }}
       ageMonths={ageMonths}
       growthLogs={growthLogs.map((g) => ({
