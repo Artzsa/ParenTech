@@ -14,7 +14,12 @@ export default async function proxy(req: NextRequest) {
   }
 
   // Other auth API paths and public pages
-  const isPublicPath = path === "/login" || path === "/register" || path.startsWith("/api/auth");
+  const isPublicPath = 
+    path === "/login" || 
+    path === "/register" || 
+    path.startsWith("/forgot-password") || 
+    path.startsWith("/reset-password") ||
+    path.startsWith("/api/auth");
 
   const session = req.cookies.get("parentech_session")?.value;
 
