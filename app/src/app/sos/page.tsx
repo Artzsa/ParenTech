@@ -1,6 +1,8 @@
 import SOSClient from "@/components/SOSClient";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getAgeInMonths } from "@/lib/who-calculator";
 
 export default async function SOSPage() {
   const session = await getSession();
@@ -10,5 +12,6 @@ export default async function SOSPage() {
     where: { parentId: session.userId }
   });
 
-  return <SOSClient ageMonths={child?.birthdate ? Math.floor((new Date().getTime() - new Date(child.birthdate).getTime()) / (1000 * 60 * 60 * 24 * 30.44)) : 12} />;
+  const ageMonths = child ? getAgeInMonths(child.birthdate) : 0;
+  return <SOSClient ageMonths={ageMonths} />;
 }
