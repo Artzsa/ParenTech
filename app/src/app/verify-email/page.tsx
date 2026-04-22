@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { motion } from "framer-motion";
 import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-export default function VerifyEmail() {
+function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
@@ -47,7 +47,7 @@ export default function VerifyEmail() {
       const data = await res.json();
 
       if (data.success) {
-        router.push("/settings"); // Ke settings untuk isi data anak
+        router.push("/settings");
       } else {
         setError(data.error || "Gagal verifikasi");
       }
@@ -98,6 +98,7 @@ export default function VerifyEmail() {
               type="text"
               maxLength={1}
               value={data}
+              autoFocus={index === 0}
               onChange={e => handleChange(e.target, index)}
               onFocus={e => e.target.select()}
               style={{
@@ -138,5 +139,13 @@ export default function VerifyEmail() {
         </p>
       </motion.div>
     </div>
+  );
+}
+
+export default function VerifyEmail() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VerifyEmailContent />
+    </Suspense>
   );
 }

@@ -109,7 +109,7 @@ export default function RecipeClient({ initialRecipes, childId, childName, ageMo
             Menu Sehat {childName}
           </h1>
         </div>
-        <p style={{ color: "#8896b3", fontSize: "0.95rem", fontFamily: "Inter" }}>
+        <p style={{ color: "var(--color-text-secondary)", fontSize: "0.95rem", fontFamily: "Inter" }}>
           Inspirasi masakan bergizi sesuai tahap tumbuh kembang si kecil.
         </p>
       </motion.div>
@@ -117,7 +117,7 @@ export default function RecipeClient({ initialRecipes, childId, childName, ageMo
       {/* Filters */}
       <div style={{ display: "flex", gap: 16, marginBottom: 32, flexWrap: "wrap" }}>
         <div style={{ position: "relative", flex: 1, minWidth: 280 }}>
-          <Search size={18} color="#8896b3" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
+          <Search size={18} color="var(--color-text-muted)" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
           <input
             type="text"
             placeholder="Cari bahan atau nama masakan..."
@@ -211,7 +211,7 @@ export default function RecipeClient({ initialRecipes, childId, childName, ageMo
                   </div>
                 </div>
                 
-                <h3 style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "1.2rem", margin: "0 0 12px", color: "#f0f4ff" }}>
+                <h3 style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "1.2rem", margin: "0 0 12px", color: "var(--color-text-primary)" }}>
                   {recipe.title}
                 </h3>
 
@@ -226,7 +226,7 @@ export default function RecipeClient({ initialRecipes, childId, childName, ageMo
                   </div>
                 </div>
 
-                <p style={{ color: "#8896b3", fontSize: "0.85rem", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", lineHeight: 1.6 }}>
+                <p style={{ color: "var(--color-text-secondary)", fontSize: "0.85rem", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", lineHeight: 1.6 }}>
                   {recipe.ingredients}
                 </p>
               </div>
@@ -291,16 +291,16 @@ export default function RecipeClient({ initialRecipes, childId, childName, ageMo
                 <h4 style={{ fontFamily: "Nunito", fontWeight: 800, color: "#fbbf24", marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
                   <BookOpen size={18} /> Bahan-bahan
                 </h4>
-                <p style={{ color: "#f0f4ff", lineHeight: 1.7, fontSize: "0.95rem", background: "rgba(255,255,255,0.03)", padding: 16, borderRadius: 12 }}>
+                <p style={{ color: "#1e293b", lineHeight: 1.7, fontSize: "0.95rem", background: "rgba(13, 148, 136, 0.05)", padding: 16, borderRadius: 12, fontWeight: 500 }}>
                   {selectedRecipe.ingredients}
                 </p>
               </div>
 
               <div>
-                <h4 style={{ fontFamily: "Nunito", fontWeight: 800, color: "#fbbf24", marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+                <h4 style={{ fontFamily: "Nunito", fontWeight: 800, color: "#d97706", marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
                   <ChefHat size={18} /> Cara Membuat
                 </h4>
-                <p style={{ color: "#f0f4ff", lineHeight: 1.8, fontSize: "0.95rem" }}>
+                <p style={{ color: "#334155", lineHeight: 1.8, fontSize: "0.95rem", fontWeight: 500 }}>
                   {selectedRecipe.instructions}
                 </p>
               </div>
