@@ -19,6 +19,7 @@ export default async function middleware(req: NextRequest) {
     path === "/register" || 
     path.startsWith("/forgot-password") || 
     path.startsWith("/reset-password") ||
+    path.startsWith("/verify-email") ||
     path.startsWith("/api/auth");
 
   const session = req.cookies.get("parentech_session")?.value;

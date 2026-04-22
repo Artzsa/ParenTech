@@ -24,9 +24,12 @@ export default function RegisterPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       
-      // Setelah daftar, redirect ke settings untuk tambah anak
-      router.push("/settings");
-      router.refresh();
+      if (data.needsVerification) {
+        router.push(`/verify-email?email=${encodeURIComponent(form.email)}`);
+      } else {
+        router.push("/settings");
+        router.refresh();
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {

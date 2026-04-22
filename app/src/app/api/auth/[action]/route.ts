@@ -47,12 +47,43 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
       }
 
       const hashedPassword = await bcrypt.hash(password, 10);
-      const parent = await prisma.parent.create({
+      
+      // 1. Buat User (Belum Verifikasi)
+      await prisma.parent.create({
         data: { name, email, password: hashedPassword },
       });
 
-      await createSession(parent.id);
-      return NextResponse.json({ success: true });
+      // 2. Generate 6 Digit OTP
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      const expires = new Date(Date.now() + 10 * 60 * 1000); // 10 menit
+
+      // 3. Simpan OTP di DB
+      await prisma.verificationToken.upsert({
+        where: { email },
+        update: { otp, expires },
+        create: { email, otp, expires },
+      });
+
+      // 4. Kirim Email (Resend)
+      if (process.env.RESEND_API_KEY) {
+        const { Resend } = await import("resend");
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        await resend.emails.send({
+          from: 'ParenTech <onboarding@resend.dev>',
+          to: email,
+          subject: 'Kode Verifikasi ParenTech',
+          html: `<div style="font-family: sans-serif; padding: 20px;">
+            <h2 style="color: #0d9488;">Verifikasi Akun ParenTech</h2>
+            <p>Halo ${name},</p>
+            <p>Terima kasih telah mendaftar di ParenTech. Gunakan kode OTP berikut untuk memverifikasi akun Anda:</p>
+            <div style="font-size: 32px; font-weight: 900; letter-spacing: 8px; color: #0d9488; padding: 20px 0;">${otp}</div>
+            <p>Kode ini berlaku selama 10 menit. Jangan berikan kode ini kepada siapapun.</p>
+          </div>`
+        });
+      }
+
+      console.log(`[PARENTECH] OTP for ${email}: ${otp}`);
+      return NextResponse.json({ success: true, needsVerification: true, email });
     }
 
     if (action === "login") {
@@ -61,6 +92,35 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
 
       if (!parent || !(await bcrypt.compare(password, parent.password))) {
         return NextResponse.json({ error: "Email atau password salah" }, { status: 401 });
+      }
+
+      if (!parent.emailVerified) {
+        // Generate OTP baru kalau mau login tapi belum verifikasi
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        const expires = new Date(Date.now() + 10 * 60 * 1000);
+        await prisma.verificationToken.upsert({
+          where: { email },
+          update: { otp, expires },
+          create: { email, otp, expires },
+        });
+
+        // Kirim ulang email
+        if (process.env.RESEND_API_KEY) {
+          const { Resend } = await import("resend");
+          const resend = new Resend(process.env.RESEND_API_KEY);
+          await resend.emails.send({
+            from: 'ParenTech <onboarding@resend.dev>',
+            to: email,
+            subject: 'Kode Verifikasi ParenTech',
+            html: `<p>Kode OTP Anda: <b>${otp}</b></p>`
+          });
+        }
+
+        return NextResponse.json({ 
+          error: "Email belum diverifikasi", 
+          needsVerification: true, 
+          email 
+        }, { status: 403 });
       }
 
       await createSession(parent.id);
