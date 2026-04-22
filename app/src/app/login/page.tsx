@@ -21,6 +21,7 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
+      const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       
       router.push("/");
