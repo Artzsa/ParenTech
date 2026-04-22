@@ -21,11 +21,6 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (res.status === 403 && data.needsVerification) {
-        router.push(`/verify-email?email=${encodeURIComponent(form.email)}`);
-        return;
-      }
       if (!res.ok) throw new Error(data.error);
       
       router.push("/");
