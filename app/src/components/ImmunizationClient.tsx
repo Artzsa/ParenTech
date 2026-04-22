@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Syringe, CheckCircle2, Circle, Calendar, MapPin, ChevronRight, Info, Search, Filter } from "lucide-react";
+import { Syringe, CheckCircle2, Circle, Calendar, MapPin, ChevronRight, Info, Search, Filter, AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type Vaccine = {
@@ -187,7 +187,7 @@ export default function ImmunizationClient({ vaccines, logs, childId, ageMonths 
                     )}
                     {isOverdue && (
                       <div style={{ display: "flex", alignItems: "center", gap: 6, color: "#f87171", fontSize: "0.82rem", fontWeight: 600 }}>
-                        <AlertTriangleIcon size={14} />
+                        <AlertTriangle size={14} />
                         Terlewat! Segera konsultasi dokter
                       </div>
                     )}
