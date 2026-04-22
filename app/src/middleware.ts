@@ -5,7 +5,7 @@ import { jwtVerify } from "jose";
 const secretKey = process.env.JWT_SECRET || "parentech-super-secret-key-for-dev";
 const key = new TextEncoder().encode(secretKey);
 
-export default async function proxy(req: NextRequest) {
+export default async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
   // Logout must ALWAYS pass through — never redirect back to /
