@@ -26,6 +26,7 @@ const navItems = [
   { href: "/growth", icon: TrendingUp, label: "Growth Analytics", id: "nav-growth" },
   { href: "/immunization", icon: Syringe, label: "Imunisasi Tracker", id: "nav-immunization" },
   { href: "/play", icon: Gamepad2, label: "Play", id: "nav-play" },
+  { href: "/recipes", icon: Utensils, label: "Resep Makanan", id: "nav-recipes" },
   { href: "/sos", icon: Stethoscope, label: "SOS", id: "nav-sos" },
   { href: "/wellness", icon: Smile, label: "Wellness", id: "nav-wellness" },
 ];

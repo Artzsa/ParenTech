@@ -21,6 +21,7 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
+      const data = await res.json();
       if (res.status === 403 && data.needsVerification) {
         router.push(`/verify-email?email=${encodeURIComponent(form.email)}`);
         return;
@@ -55,12 +56,12 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
-            <label style={{ display: "block", color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, marginBottom: 6 }}>Email</label>
+            <label style={{ display: "block", color: "#334155", fontSize: "0.8rem", fontWeight: 700, marginBottom: 6 }}>Email</label>
             <input type="email" required className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </div>
           <div className="input-group">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-              <label style={{ color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, margin: 0 }}>Password</label>
+              <label style={{ color: "#334155", fontSize: "0.8rem", fontWeight: 700, margin: 0 }}>Password</label>
               <Link href="/forgot-password" style={{ color: "#a78bfa", textDecoration: "none", fontSize: "0.8rem", fontWeight: 600 }}>
                 Lupa Password?
               </Link>

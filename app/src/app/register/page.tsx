@@ -45,7 +45,7 @@ export default function RegisterPage() {
           <h1 style={{ fontFamily: "Nunito", fontSize: "1.8rem", fontWeight: 900, margin: 0, background: "linear-gradient(135deg, #f0f4ff, #a78bfa)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
             Daftar ParenTech
           </h1>
-          <p style={{ color: "#8896b3", fontSize: "0.85rem", marginTop: 4 }}>Bikin akun untuk mulai tracking</p>
+          <p style={{ color: "#475569", fontSize: "0.85rem", marginTop: 4 }}>Bikin akun untuk mulai tracking</p>
         </div>
 
         {error && (
@@ -56,15 +56,15 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
-            <label style={{ display: "block", color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, marginBottom: 6 }}>Nama Panggilan (Ayah/Bunda)</label>
+            <label style={{ display: "block", color: "#334155", fontSize: "0.8rem", fontWeight: 700, marginBottom: 6 }}>Nama Panggilan (Ayah/Bunda)</label>
             <input type="text" required className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>
           <div>
-            <label style={{ display: "block", color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, marginBottom: 6 }}>Email</label>
+            <label style={{ display: "block", color: "#334155", fontSize: "0.8rem", fontWeight: 700, marginBottom: 6 }}>Email</label>
             <input type="email" required className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </div>
           <div>
-            <label style={{ display: "block", color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, marginBottom: 6 }}>Password</label>
+            <label style={{ display: "block", color: "#334155", fontSize: "0.8rem", fontWeight: 700, marginBottom: 6 }}>Password</label>
             <input type="password" required className="input-field" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </div>
           
