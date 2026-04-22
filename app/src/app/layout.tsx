@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
+import PageTransition from "@/components/PageTransition";
 
 export const metadata: Metadata = {
   title: "ParenTech — The Parenting Engine",
@@ -49,7 +50,9 @@ export default async function RootLayout({
         <div style={{ display: "flex", minHeight: "100vh" }}>
           {session && <Sidebar child={childData} />}
           <main className="main-content" style={!session ? { padding: 0, marginLeft: 0 } : undefined}>
-            {children}
+            <PageTransition>
+              {children}
+            </PageTransition>
           </main>
         </div>
       </body>

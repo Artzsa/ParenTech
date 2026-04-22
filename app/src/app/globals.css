@@ -469,7 +469,7 @@ h1, h2, h3, h4, h5, h6 {
   
   .main-content {
     margin-left: 0 !important;
-    padding: 80px 16px 90px 16px !important; /* top: header, bottom: bottom-nav */
+    padding: 100px 16px 90px 16px !important; /* top: header, bottom: bottom-nav */
   }
 
   .bottom-nav {

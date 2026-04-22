@@ -316,7 +316,7 @@ export default function DashboardClient({ data: initialData }: { data: Dashboard
         </div>
 
         {/* Growth Status */}
-        <div className="glass-card card-mint" style={{ padding: 24 }}>
+        <div className="glass-card" style={{ padding: 24, background: "rgba(16, 185, 129, 0.05)", border: "1px solid rgba(16, 185, 129, 0.1)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
             <div>
               <p style={{ color: "var(--color-text-secondary)", fontFamily: "Inter", fontSize: "0.78rem", margin: 0 }}>
@@ -414,7 +414,7 @@ export default function DashboardClient({ data: initialData }: { data: Dashboard
         </div>
         
         {/* Immunization Status */}
-        <div className="glass-card card-violet" style={{ padding: 24 }}>
+        <div className="glass-card" style={{ padding: 24, background: "rgba(167, 139, 250, 0.05)", border: "1px solid rgba(167, 139, 250, 0.1)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
             <div>
               <p style={{ color: "var(--color-text-secondary)", fontFamily: "Inter", fontSize: "0.78rem", margin: 0 }}>
@@ -605,7 +605,7 @@ export default function DashboardClient({ data: initialData }: { data: Dashboard
         </motion.div>
 
         {/* Red Flags Detail */}
-        <motion.div variants={cardVariants} className="glass-card" style={{ padding: 24 }}>
+        <motion.div variants={cardVariants} className="glass-card" style={{ padding: 24, background: "rgba(239, 68, 68, 0.03)", border: "1px solid rgba(239, 68, 68, 0.1)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
             <h3 style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "1rem", margin: 0 }}>
               🚩 Red Flag Monitor
@@ -668,7 +668,8 @@ export default function DashboardClient({ data: initialData }: { data: Dashboard
           className="glass-card"
           style={{
             padding: "20px 24px",
-            background: "var(--gradient-card)",
+            background: "rgba(13, 148, 136, 0.03)",
+            border: "1px solid rgba(13, 148, 136, 0.1)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -677,7 +678,7 @@ export default function DashboardClient({ data: initialData }: { data: Dashboard
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ fontSize: 36 }} className="animate-float">🎮</div>
+            <div style={{ fontSize: 32, width: 56, height: 56, background: "rgba(13, 148, 136, 0.1)", borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center" }} className="animate-float">🎮</div>
             <div>
               <h3 style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "1.05rem", margin: "0 0 4px" }}>
                 Play Generator siap dipakai!
