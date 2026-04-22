@@ -17,7 +17,14 @@ const EPDS_QUESTIONS = [
   { text: "Pikiran untuk menyakiti diri sendiri pernah terlintas di pikiran saya.", options: ["Tidak pernah", "Jarang", "Kadang-kadang", "Sangat sering"] },
 ];
 
-export default function WellnessClient({ initialLogs }: { initialLogs: any[] }) {
+type WellnessLog = {
+  id: string;
+  score: number;
+  notes: string | null;
+  createdAt: string;
+};
+
+export default function WellnessClient({ initialLogs }: { initialLogs: WellnessLog[] }) {
   const [logs, setLogs] = useState(initialLogs);
   const [showSurvey, setShowSurvey] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);

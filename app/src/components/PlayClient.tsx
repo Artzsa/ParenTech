@@ -8,7 +8,7 @@ type PlayLog = {
   id: string;
   title: string;
   desc: string;
-  benefit?: string;
+  benefit: string | null;
   location: string;
   duration: number;
   category: string;
@@ -101,7 +101,7 @@ export default function PlayClient({ childId, childName, ageMonths, playLogs: in
           id: `ai-${Date.now()}-${i}`,
           title: idea.title,
           desc: idea.desc,
-          benefit: idea.benefit,
+          benefit: idea.benefit || null,
           location,
           duration: parseInt(duration),
           category: idea.category,

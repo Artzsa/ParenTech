@@ -12,5 +12,5 @@ export default async function WellnessPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  return <WellnessClient initialLogs={logs} />;
+  return <WellnessClient initialLogs={logs.map(l => ({ ...l, createdAt: l.createdAt.toISOString() }))} />;
 }

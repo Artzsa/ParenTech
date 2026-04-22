@@ -30,6 +30,7 @@ export default async function PlayPage() {
       ageMonths={ageMonths}
       playLogs={playLogs.map((p) => ({
         ...p,
+        benefit: p.benefit || null,
         createdAt: p.createdAt.toISOString(),
       }))}
     />
