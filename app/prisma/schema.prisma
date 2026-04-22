@@ -1,0 +1,167 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Parent {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  children  Child[]
+  mentalHealthLogs MentalHealthLog[]
+}
+
+model MentalHealthLog {
+  id        String   @id @default(cuid())
+  parentId  String
+  score     Int
+  notes     String?
+  createdAt DateTime @default(now())
+
+  parent Parent @relation(fields: [parentId], references: [id], onDelete: Cascade)
+}
+
+model Child {
+  id        String   @id @default(cuid())
+  parentId  String?
+  name      String
+  birthdate DateTime
+  gender    String   // "male" | "female"
+  avatarUrl String?
+  allergies String?  // Contoh: "Telur, Susu Sapi"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  growthLogs    GrowthLog[]
+  milestoneLogs MilestoneLog[]
+  playLogs      PlayLog[]
+  immunizationLogs ImmunizationLog[]
+  reminders     Reminder[]
+
+  parent Parent? @relation(fields: [parentId], references: [id], onDelete: Cascade)
+}
+
+model Milestone {
+  id          String @id @default(cuid())
+  ageMonthMin Int
+  ageMonthMax Int
+  category    String  // "motor_kasar" | "motor_halus" | "bahasa" | "sosial" | "kognitif"
+  textCDC     String
+  textSantai  String
+  description String?
+  isRedFlag   Boolean @default(false)
+  order       Int     @default(0)
+
+  milestoneLogs MilestoneLog[]
+}
+
+model MilestoneLog {
+  id          String    @id @default(cuid())
+  childId     String
+  milestoneId String
+  achieved    Boolean   @default(false)
+  achievedAt  DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  child     Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, milestoneId])
+}
+
+model GrowthLog {
+  id         String   @id @default(cuid())
+  childId    String
+  weight     Float
+  height     Float
+  headCirc   Float?
+  measuredAt DateTime
+  zScoreBBU  Float?
+  zScoreTBU  Float?
+  zScoreBBTB Float?
+  status     String?
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+model PlayLog {
+  id        String   @id @default(cuid())
+  childId   String
+  title     String
+  desc      String
+  benefit   String?
+  location  String
+  duration  Int
+  category  String
+  isFav     Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+model Immunization {
+  id          String @id @default(cuid())
+  name        String
+  scheduleAge Int    // Recommended age in months
+  type        String // "wajib" | "tambahan"
+  description String?
+
+  logs ImmunizationLog[]
+}
+
+model ImmunizationLog {
+  id             String    @id @default(cuid())
+  childId        String
+  immunizationId String
+  givenAt        DateTime?
+  location       String?
+  batchNumber    String?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  child        Child        @relation(fields: [childId], references: [id], onDelete: Cascade)
+  immunization Immunization @relation(fields: [immunizationId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, immunizationId])
+}
+
+model Recipe {
+  id           String @id @default(cuid())
+  title        String
+  ageMinMonths Int
+  ageMaxMonths Int
+  category     String // "sarapan" | "siang" | "malam" | "snack"
+  ingredients  String // JSON or String list
+  instructions String
+  calories     Int?
+  prepTime     Int?   // in minutes
+  imageUrl     String?
+  createdAt    DateTime @default(now())
+}
+
+model Reminder {
+  id        String @id @default(cuid())
+  childId   String
+  type      String  // "makan_pagi" | "makan_siang" | "makan_malam" | "minum" | "snack"
+  time      String? // Contoh: "08:00"
+  interval  Int?    // Untuk minum, misal setiap 120 menit
+  isActive  Boolean @default(true)
+
+  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
