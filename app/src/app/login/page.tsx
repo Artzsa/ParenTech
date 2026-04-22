@@ -55,8 +55,13 @@ export default function LoginPage() {
             <label style={{ display: "block", color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, marginBottom: 6 }}>Email</label>
             <input type="email" required className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </div>
-          <div>
-            <label style={{ display: "block", color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, marginBottom: 6 }}>Password</label>
+          <div className="input-group">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+              <label style={{ color: "#8896b3", fontSize: "0.8rem", fontWeight: 600, margin: 0 }}>Password</label>
+              <Link href="/forgot-password" style={{ color: "#a78bfa", textDecoration: "none", fontSize: "0.8rem", fontWeight: 600 }}>
+                Lupa Password?
+              </Link>
+            </div>
             <input type="password" required className="input-field" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </div>
           
