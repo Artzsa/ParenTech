@@ -96,9 +96,11 @@ async function getDashboardData() {
     },
     recommendedRecipe: await prisma.recipe.findFirst({
       where: {
+        OR: [{ parentId: null }, { parentId: session.userId }],
         ageMinMonths: { lte: ageMonths },
         ageMaxMonths: { gte: ageMonths },
-      }
+      },
+      orderBy: { createdAt: "desc" }
     })
   };
 }

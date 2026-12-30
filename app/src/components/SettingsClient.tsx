@@ -39,14 +39,20 @@ export default function SettingsClient({ parent, child }: Props) {
       
       setMessage({ text: "Pengaturan berhasil disimpan!", type: "success" });
       router.refresh();
-    } catch (err: any) {
-      setMessage({ text: err.message, type: "error" });
+    } catch (err: unknown) {
+      setMessage({ text: err instanceof Error ? err.message : "Terjadi kesalahan", type: "error" });
     } finally {
       setLoading(false);
     }
   }
 
   function handleLogout() {
+    // Hapus cache dashboard lokal agar data anak tidak terbaca sesi berikutnya
+    // di perangkat yang sama.
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.startsWith("parentech_cache")) localStorage.removeItem(key);
+    }
     // Navigate directly — server will delete cookie + redirect to /login in one trip
     window.location.href = "/api/auth/logout";
   }

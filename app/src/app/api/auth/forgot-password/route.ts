@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { sendPasswordResetEmail } from "@/lib/email";
 import crypto from "crypto";
 
 export async function POST(req: Request) {
@@ -26,31 +27,7 @@ export async function POST(req: Request) {
 
     // 4. Kirim Email (Resend)
     const resetUrl = `${new URL(req.url).origin}/reset-password/${token}`;
-    
-    if (process.env.RESEND_API_KEY) {
-      const { Resend } = await import("resend");
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      
-      await resend.emails.send({
-        from: 'ParenTech <onboarding@resend.dev>', // Pakai default Resend dulu kalau belum punya domain
-        to: email,
-        subject: 'Reset Password ParenTech',
-        html: `
-          <div style="font-family: sans-serif; padding: 20px; color: #334155;">
-            <h2 style="color: #0d9488;">Reset Password ParenTech</h2>
-            <p>Halo,</p>
-            <p>Kami menerima permintaan untuk mereset password akun ParenTech Anda. Klik tombol di bawah untuk melanjutkannya:</p>
-            <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #0d9488; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0;">Reset Password Saya</a>
-            <p>Link ini akan kadaluarsa dalam 1 jam.</p>
-            <p>Jika Anda tidak merasa meminta ini, abaikan saja email ini.</p>
-            <hr style="border: none; border-top: 1px solid #e2e8f0; margin-top: 40px;" />
-            <p style="font-size: 0.8rem; color: #94a3b8;">ParenTech — The Parenting Engine</p>
-          </div>
-        `
-      });
-    }
-
-    console.log(`[PARENTECH] Reset Password Link generated for ${email}`);
+    await sendPasswordResetEmail(email, resetUrl);
 
     return NextResponse.json({ success: true });
   } catch (error) {

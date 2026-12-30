@@ -6,6 +6,13 @@ export async function POST(req: Request) {
   try {
     const { token, password } = await req.json();
 
+    if (typeof password !== "string" || password.length < 6) {
+      return NextResponse.json({ error: "Password minimal 6 karakter" }, { status: 400 });
+    }
+    if (typeof token !== "string" || !token) {
+      return NextResponse.json({ error: "Token tidak valid" }, { status: 400 });
+    }
+
     // 1. Validasi token
     const resetRecord = await prisma.passwordResetToken.findUnique({
       where: { token }
@@ -22,7 +29,7 @@ export async function POST(req: Request) {
     await prisma.$transaction([
       prisma.parent.update({
         where: { email: resetRecord.email },
-        data: { password: hashedPassword }
+        data: { password: hashedPassword, passwordChangedAt: new Date() }
       }),
       prisma.passwordResetToken.delete({
         where: { token }

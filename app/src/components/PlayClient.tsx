@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Gamepad2, MapPin, Clock, Star, Sparkles, RefreshCw, Heart } from "lucide-react";
+import { MapPin, Clock, Star, Sparkles, RefreshCw, Heart } from "lucide-react";
 
 type PlayLog = {
   id: string;
@@ -60,7 +60,7 @@ const PARENTING_TIPS = [
   "Pelukan 20 detik setiap hari terbukti menurunkan stres pada anak & orang tua."
 ];
 
-export default function PlayClient({ childId, childName, ageMonths, playLogs: initialLogs }: Props) {
+export default function PlayClient({ childId, childName, playLogs: initialLogs }: Props) {
   const [logs, setLogs] = useState<PlayLog[]>(initialLogs);
   const [location, setLocation] = useState("rumah");
   const [duration, setDuration] = useState("15");
@@ -72,7 +72,7 @@ export default function PlayClient({ childId, childName, ageMonths, playLogs: in
 
   // Cycle tips during loading
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (loading) {
       interval = setInterval(() => {
         setCurrentTip((prev) => (prev + 1) % PARENTING_TIPS.length);
@@ -96,8 +96,15 @@ export default function PlayClient({ childId, childName, ageMonths, playLogs: in
         setIdeas(data.ideas);
         setGenerated(true);
         
-        // Transform ideas for history view if needed
-        const newLogs: PlayLog[] = data.ideas.map((idea: PlayIdea, i: number) => ({
+        // Pakai baris tersimpan dari server (id asli) bila tersedia;
+        // fallback ke mapping lokal hanya bila server tidak menyimpan.
+        const newLogs: PlayLog[] = data.logs?.length
+          ? data.logs.map((l: PlayLog) => ({
+              ...l,
+              benefit: l.benefit ?? null,
+              createdAt: typeof l.createdAt === "string" ? l.createdAt : new Date(l.createdAt).toISOString(),
+            }))
+          : data.ideas.map((idea: PlayIdea, i: number) => ({
           id: `ai-${Date.now()}-${i}`,
           title: idea.title,
           desc: idea.desc,
@@ -122,11 +129,15 @@ export default function PlayClient({ childId, childName, ageMonths, playLogs: in
 
   async function toggleFav(id: string, current: boolean) {
     setLogs((prev) => prev.map((l) => l.id === id ? { ...l, isFav: !current } : l));
-    await fetch("/api/play", {
+    const res = await fetch("/api/play", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, isFav: !current }),
     });
+    if (!res.ok) {
+      // Gagal di server -> kembalikan tampilan seperti semula.
+      setLogs((prev) => prev.map((l) => l.id === id ? { ...l, isFav: current } : l));
+    }
   }
 
   return (

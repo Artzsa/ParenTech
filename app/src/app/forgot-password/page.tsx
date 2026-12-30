@@ -29,7 +29,7 @@ export default function ForgotPassword() {
       } else {
         setError(data.error || "Terjadi kesalahan");
       }
-    } catch (err) {
+    } catch {
       setError("Gagal menghubungi server");
     } finally {
       setLoading(false);

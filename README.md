@@ -10,6 +10,18 @@ Aplikasi monitoring tumbuh kembang anak berbasis web dengan AI (DeepSeek) untuk 
 - 🥦 **AI Recipe Ideas**: Ide masakan harian yang disesuaikan dengan usia anak.
 - 🌙 **Modern UI**: Light mode yang bersih dan responsif (Mobile & Desktop).
 
+## Setup:
+Kode aplikasi ada di folder [`app/`](app/). Ringkasnya:
+```bash
+cd app
+npm install
+copy .env.example .env   # lalu isi DATABASE_URL & JWT_SECRET
+npm run db:push
+npm run db:seed          # WAJIB sekali — tanpa ini halaman Milestone kosong
+npm run dev
+```
+Detailnya di [`app/README.md`](app/README.md).
+
 ## Tech Stack:
 - **Framework**: Next.js (App Router)
 - **Database**: PostgreSQL (Neon.tech) / Prisma ORM

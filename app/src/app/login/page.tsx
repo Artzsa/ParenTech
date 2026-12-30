@@ -22,12 +22,17 @@ export default function LoginPage() {
         body: JSON.stringify(form),
       });
       const data = await res.json();
+      if (data.needsVerification) {
+        // Email belum terverifikasi (server sudah mengirim OTP baru).
+        router.push(`/verify-email?email=${encodeURIComponent(data.email || form.email)}`);
+        return;
+      }
       if (!res.ok) throw new Error(data.error);
       
       router.push("/");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan");
     } finally {
       setLoading(false);
     }

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, AlertTriangle, Filter, Search, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle, AlertTriangle, Search, ChevronDown, ChevronUp } from "lucide-react";
 
 type Milestone = {
   id: string;
@@ -44,6 +44,14 @@ const AGE_RANGES = [
   { label: "4–5 tahun", min: 49, max: 60 },
 ];
 
+function getRangeLabel(m: Milestone): string {
+  const exact = AGE_RANGES.find((r) => m.ageMonthMin >= r.min && m.ageMonthMax <= r.max);
+  if (exact) return exact.label;
+  const byMin = AGE_RANGES.find((r) => m.ageMonthMin >= r.min && m.ageMonthMin <= r.max);
+  if (byMin) return byMin.label;
+  return `${m.ageMonthMin}–${m.ageMonthMax} bulan`;
+}
+
 function getCategoryClass(cat: string) {
   const map: Record<string, string> = {
     motor_kasar: "bg-cat-motor-kasar cat-motor-kasar",
@@ -76,14 +84,18 @@ export default function MilestoneClient({ milestones, achievedMap, childId, ageM
 
   const grouped = useMemo(() => {
     const groups: Record<string, Milestone[]> = {};
-    AGE_RANGES.forEach((range) => {
-      const items = filteredMilestones.filter(
-        (m) => m.ageMonthMin >= range.min && m.ageMonthMax <= range.max
-      );
-      if (items.length > 0) groups[range.label] = items;
-    });
+    for (const m of filteredMilestones) {
+      const label = getRangeLabel(m);
+      if (!groups[label]) groups[label] = [];
+      groups[label].push(m);
+    }
     return groups;
   }, [filteredMilestones]);
+
+  const rangeLabels = [
+    ...AGE_RANGES.map((r) => r.label).filter((l) => grouped[l]),
+    ...Object.keys(grouped).filter((l) => !AGE_RANGES.some((r) => r.label === l)),
+  ];
 
   const totalAchieved = milestones.filter((m) => achieved[m.id]).length;
   const progressPct = milestones.length > 0 ? Math.round((totalAchieved / milestones.length) * 100) : 0;
@@ -221,19 +233,41 @@ export default function MilestoneClient({ milestones, achievedMap, childId, ageM
         </div>
       </motion.div>
 
+      {/* Empty states: bedakan "database belum di-seed" vs "filter tidak cocok" */}
+      {milestones.length === 0 ? (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card" style={{ padding: 32, textAlign: "center" }}>
+          <div style={{ fontSize: 48, marginBottom: 12 }}>🎯</div>
+          <h3 style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>Data milestone belum tersedia</h3>
+          <p style={{ color: "var(--color-text-secondary)", fontFamily: "Inter", fontSize: "0.88rem", lineHeight: 1.6, margin: "0 auto 16px", maxWidth: 480 }}>
+            Tabel <code>Milestone</code> di database yang sedang dipakai masih kosong. Jalankan seed sekali dari folder <code>app/</code>:
+          </p>
+          <code style={{ display: "inline-block", padding: "8px 16px", borderRadius: 8, background: "rgba(13,148,136,0.1)", fontFamily: "monospace", fontSize: "0.85rem" }}>
+            npm run db:push && npm run db:seed
+          </code>
+          <p style={{ color: "var(--color-text-muted)", fontFamily: "Inter", fontSize: "0.75rem", marginTop: 12 }}>
+            Pastikan <code>DATABASE_URL</code> di <code>.env</code> menunjuk ke database yang sama dengan yang dipakai aplikasi.
+          </p>
+        </motion.div>
+      ) : filteredMilestones.length === 0 ? (
+        <div className="glass-card" style={{ padding: 24, textAlign: "center", color: "var(--color-text-secondary)", fontFamily: "Inter", fontSize: "0.88rem" }}>
+          Tidak ada milestone yang cocok dengan kategori/pencarian saat ini.
+        </div>
+      ) : null}
+
       {/* Age range groups */}
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {AGE_RANGES.map((range) => {
-          const items = grouped[range.label];
+        {rangeLabels.map((label) => {
+          const range = AGE_RANGES.find((r) => r.label === label);
+          const items = grouped[label];
           if (!items) return null;
-          const isExpanded = expandedRange === range.label;
-          const isCurrentAge = ageMonths >= range.min && ageMonths <= range.max;
+          const isExpanded = expandedRange === label;
+          const isCurrentAge = range ? ageMonths >= range.min && ageMonths <= range.max : false;
           const rangeAchieved = items.filter((m) => achieved[m.id]).length;
-          const redFlagCount = items.filter((m) => m.isRedFlag && !achieved[m.id] && range.max < ageMonths).length;
+          const redFlagCount = items.filter((m) => m.isRedFlag && !achieved[m.id] && m.ageMonthMax < ageMonths).length;
 
           return (
             <motion.div
-              key={range.label}
+              key={label}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className={`glass-card ${isCurrentAge ? "card-violet" : ""}`}
@@ -241,7 +275,7 @@ export default function MilestoneClient({ milestones, achievedMap, childId, ageM
             >
               {/* Range header — clickable */}
               <button
-                onClick={() => setExpandedRange(isExpanded ? null : range.label)}
+                onClick={() => setExpandedRange(isExpanded ? null : label)}
                 style={{
                   width: "100%",
                   padding: "16px 20px",
@@ -262,7 +296,7 @@ export default function MilestoneClient({ milestones, achievedMap, childId, ageM
                     <span className="badge badge-red" style={{ fontSize: "0.65rem" }}>🚩 {redFlagCount} red flag</span>
                   )}
                   <span style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "0.95rem", color: isCurrentAge ? "var(--color-primary)" : "var(--color-text-primary)" }}>
-                    {range.label}
+                    {label}
                   </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -289,7 +323,7 @@ export default function MilestoneClient({ milestones, achievedMap, childId, ageM
                     <div style={{ padding: "12px 20px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
                       {items.map((ms) => {
                         const isAchieved = !!achieved[ms.id];
-                        const isOverdue = ms.isRedFlag && !isAchieved && range.max < ageMonths;
+                        const isOverdue = ms.isRedFlag && !isAchieved && ms.ageMonthMax < ageMonths;
                         return (
                           <motion.div
                             key={ms.id}

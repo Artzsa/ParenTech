@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Syringe, CheckCircle2, Circle, Calendar, MapPin, ChevronRight, Info, Search, Filter, AlertTriangle } from "lucide-react";
+import { motion } from "framer-motion";
+import { Syringe, CheckCircle2, Circle, Calendar, ChevronRight, Search, AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type Vaccine = {
@@ -210,10 +210,3 @@ export default function ImmunizationClient({ vaccines, logs, childId, ageMonths 
   );
 }
 
-function AlertTriangleIcon({ size, color }: { size: number, color: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
-    </svg>
-  );
-}

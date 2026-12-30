@@ -1,8 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-
-const secretKey = process.env.JWT_SECRET || "parentech-super-secret-key-for-dev";
-const key = new TextEncoder().encode(secretKey);
+import { getJwtSecretKey } from "@/lib/jwt-secret";
+import { prisma } from "@/lib/prisma";
 
 export async function createSession(userId: string) {
   const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
@@ -10,7 +9,7 @@ export async function createSession(userId: string) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(key);
+    .sign(getJwtSecretKey());
 
   const cookieStore = await cookies();
   cookieStore.set("parentech_session", session, {
@@ -28,11 +27,28 @@ export async function getSession() {
   if (!session) return null;
 
   try {
-    const { payload } = await jwtVerify(session, key, {
+    const { payload } = await jwtVerify(session, getJwtSecretKey(), {
       algorithms: ["HS256"],
     });
-    return payload as { userId: string };
-  } catch (error) {
+    const userId = payload.userId as string;
+    if (!userId) return null;
+
+    // Cabut sesi lama yang diterbitkan sebelum password terakhir diganti
+    // (mis. setelah reset password dari perangkat lain).
+    const parent = await prisma.parent.findUnique({
+      where: { id: userId },
+      select: { passwordChangedAt: true },
+    });
+    if (!parent) return null;
+    const issuedAtSec = typeof payload.iat === "number" ? payload.iat : 0;
+    if (
+      parent.passwordChangedAt &&
+      issuedAtSec < Math.floor(parent.passwordChangedAt.getTime() / 1000)
+    ) {
+      return null;
+    }
+    return { userId };
+  } catch {
     return null;
   }
 }

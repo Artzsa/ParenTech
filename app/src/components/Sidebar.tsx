@@ -43,10 +43,13 @@ export default function Sidebar({ child }: { child: { name: string; ageFormatted
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Close drawer on route change
-  useEffect(() => {
+  // Close drawer on route change — pola "adjust state saat render" dari React,
+  // bukan setState di effect.
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setDrawerOpen(false);
-  }, [pathname]);
+  }
 
   // Prevent body scroll when drawer is open
   useEffect(() => {

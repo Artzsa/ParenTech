@@ -13,6 +13,7 @@ export type GrowthStatus =
   | 'overweight'
   | 'obese'
   | 'wasting'
+  | 'severe_wasting'
 
 export interface GrowthResult {
   zScoreBBU: number
@@ -66,8 +67,23 @@ function interpolate(table: Record<number, number>, month: number): number {
   const lower = keys.filter(k => k <= month).pop()
   const upper = keys.find(k => k > month)
 
-  if (lower === undefined) return table[keys[0]]
-  if (upper === undefined) return table[keys[keys.length - 1]]
+  if (lower === undefined) {
+    // Di bawah titik pertama: ekstrapolasi dari dua titik pertama.
+    const first = keys[0]
+    const second = keys[1] ?? first
+    if (second === first) return table[first]
+    const slope = (table[second] - table[first]) / (second - first)
+    return table[first] + slope * (month - first)
+  }
+  if (upper === undefined) {
+    // Di atas titik terakhir (mis. anak > 60 bulan): ekstrapolasi dari dua
+    // titik terakhir, jangan di-clamp ke nilai 60 bulan.
+    const last = keys[keys.length - 1]
+    const prev = keys[keys.length - 2] ?? last
+    if (last === prev) return table[last]
+    const slope = (table[last] - table[prev]) / (last - prev)
+    return table[last] + slope * (month - last)
+  }
   if (lower === upper) return table[lower]
 
   const ratio = (month - lower) / (upper - lower)
@@ -137,7 +153,7 @@ function getHeightStatus(z: number): GrowthStatus {
 }
 
 function getWeightHeightStatus(z: number): GrowthStatus {
-  if (z < -3) return 'wasting' // Sebenarnya severely wasted
+  if (z < -3) return 'severe_wasting'
   if (z < -2) return 'wasting'
   if (z > 3) return 'obese'
   if (z > 2) return 'overweight'
@@ -145,10 +161,10 @@ function getWeightHeightStatus(z: number): GrowthStatus {
 }
 
 function determineOverall(bbu: GrowthStatus, tbu: GrowthStatus, bbtb: GrowthStatus): GrowthStatus {
-  if (bbu === 'severely_underweight' || tbu === 'severe_stunting' || bbtb === 'wasting') {
-    return bbu === 'severely_underweight' ? 'severely_underweight' :
-      tbu === 'severe_stunting' ? 'severe_stunting' : 'wasting'
-  }
+  if (bbu === 'severely_underweight') return 'severely_underweight'
+  if (tbu === 'severe_stunting') return 'severe_stunting'
+  if (bbtb === 'severe_wasting') return 'severe_wasting'
+  if (bbtb === 'wasting') return 'wasting'
   if (tbu === 'stunting') return 'stunting'
   if (bbu === 'underweight') return 'underweight'
   if (bbtb === 'obese') return 'obese'
@@ -198,15 +214,25 @@ export function getStatusDisplay(status: GrowthStatus): { statusLabel: string; s
       statusColor: '#ef4444',
       recommendation: 'Berat terlalu rendah untuk tingginya. Ini tanda malnutrisi akut. Segera konsultasi ke dokter!',
     },
+    severe_wasting: {
+      statusLabel: '🔴 Wasting Berat',
+      statusColor: '#ef4444',
+      recommendation: 'Berat jauh di bawah standar untuk tingginya (severe wasting). Ini kondisi gawat darurat nutrisi — segera bawa ke fasilitas kesehatan / dokter spesialis anak!',
+    },
   }
   return map[status]
 }
 
+export function getAgeInMonthsAt(birthdate: Date | string, atDate: Date | string): number {
+  const birth = new Date(birthdate)
+  const at = new Date(atDate)
+  let months = (at.getFullYear() - birth.getFullYear()) * 12 + (at.getMonth() - birth.getMonth())
+  if (at.getDate() < birth.getDate()) months -= 1
+  return Math.max(0, months)
+}
+
 export function getAgeInMonths(birthdate: Date): number {
-  const now = new Date()
-  const diffMs = now.getTime() - new Date(birthdate).getTime()
-  const diffDays = diffMs / (1000 * 60 * 60 * 24)
-  return Math.floor(diffDays / 30.44)
+  return getAgeInMonthsAt(birthdate, new Date())
 }
 
 export function formatAge(ageMonths: number): string {

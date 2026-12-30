@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Utensils, Clock, Flame, ChefHat, Search, Filter, ChevronRight, BookOpen, Heart, Sparkles, RefreshCw } from "lucide-react";
+import { Utensils, Clock, Flame, ChefHat, Search, ChevronRight, BookOpen, Heart, Sparkles, RefreshCw } from "lucide-react";
 
 type Recipe = {
   id: string;
@@ -50,7 +50,7 @@ export default function RecipeClient({ initialRecipes, childId, childName, ageMo
 
   // Cycle tips during loading
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (isGenerating) {
       interval = setInterval(() => {
         setCurrentTip((prev) => (prev + 1) % PARENTING_TIPS.length);
@@ -80,17 +80,12 @@ export default function RecipeClient({ initialRecipes, childId, childName, ageMo
       // Add new recipe to the top of the list
       setRecipes([data.recipe, ...recipes]);
       setSelectedRecipe(data.recipe);
-    } catch (err: any) {
-      alert("Gagal generate resep: " + err.message);
+    } catch (err: unknown) {
+      alert("Gagal generate resep: " + (err instanceof Error ? err.message : "Terjadi kesalahan"));
     } finally {
       setIsGenerating(false);
     }
   }
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
-  };
 
   const cardVariants = {
     hidden: { opacity: 0, y: 20 },

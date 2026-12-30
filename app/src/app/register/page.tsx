@@ -23,11 +23,12 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      
-      router.push("/settings");
+
+      // Akun dibuat tapi belum login: arahkan ke verifikasi OTP email.
+      router.push(`/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`);
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan");
     } finally {
       setLoading(false);
     }

@@ -19,6 +19,7 @@ export default async function RecipesPage() {
   // Initial recipes filtered by child's age
   const initialRecipes = await prisma.recipe.findMany({
     where: {
+      OR: [{ parentId: null }, { parentId: session.userId }],
       ageMinMonths: { lte: ageMonths + 3 },
       ageMaxMonths: { gte: ageMonths - 3 },
     },

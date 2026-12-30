@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Lock, CheckCircle2, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
 export default function ResetPassword() {
@@ -48,7 +47,7 @@ export default function ResetPassword() {
       } else {
         setError(data.error || "Gagal reset password");
       }
-    } catch (err) {
+    } catch {
       setError("Terjadi kesalahan koneksi");
     } finally {
       setLoading(false);

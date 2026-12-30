@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { motion } from "framer-motion";
-import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
@@ -51,7 +51,7 @@ function VerifyEmailContent() {
       } else {
         setError(data.error || "Gagal verifikasi");
       }
-    } catch (err) {
+    } catch {
       setError("Gagal menghubungi server");
     } finally {
       setLoading(false);

@@ -23,17 +23,23 @@ export default async function RootLayout({
   let childData = null;
 
   if (session) {
-    const child = await prisma.child.findFirst({
-      where: { parentId: session.userId },
-      orderBy: { createdAt: "asc" },
-    });
-    if (child) {
-      const ageMonths = getAgeInMonths(child.birthdate);
-      childData = {
-        name: child.name,
-        ageFormatted: formatAge(ageMonths),
-        gender: child.gender === "male" ? "Laki-laki" : "Perempuan",
-      };
+    try {
+      const child = await prisma.child.findFirst({
+        where: { parentId: session.userId },
+        orderBy: { createdAt: "asc" },
+      });
+      if (child) {
+        const ageMonths = getAgeInMonths(child.birthdate);
+        childData = {
+          name: child.name,
+          ageFormatted: formatAge(ageMonths),
+          gender: child.gender === "male" ? "Laki-laki" : "Perempuan",
+        };
+      }
+    } catch (error) {
+      // Chip anak di sidebar opsional — jangan sampai error DB mematikan
+      // seluruh halaman (termasuk /login) hanya karena layout gagal query.
+      console.error("Gagal memuat data anak untuk sidebar:", error);
     }
   }
   return (
@@ -41,6 +47,8 @@ export default async function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Font Google dimuat via <link> karena nama family dipakai langsung di banyak inline style */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap"
           rel="stylesheet"

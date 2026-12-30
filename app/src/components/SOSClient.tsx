@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertCircle, ChevronRight, Phone, MapPin, Info, RefreshCw, Activity, ArrowLeft } from "lucide-react";
+import { AlertCircle, MapPin, RefreshCw, Activity } from "lucide-react";
 
 type TriageStatus = "green" | "yellow" | "red" | null;
 
 export default function SOSClient({ ageMonths }: { ageMonths: number }) {
-  const [step, setStep] = useState(0);
   const [temp, setTemp] = useState<number>(36.5);
+  const [tempError, setTempError] = useState("");
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [result, setResult] = useState<{ status: TriageStatus; msg: string; action: string } | null>(null);
 
@@ -20,7 +20,8 @@ export default function SOSClient({ ageMonths }: { ageMonths: number }) {
     { id: "muntah_hijau", label: "Muntah Berwarna Hijau" },
     { id: "diare_berdarah", label: "Diare Berdarah" },
     { id: "ruam_petekie", label: "Ruam Merah Kecil (Bintik Darah)" },
-    { id: "ubun_cekung", label: "Ubun-ubun / Mata Cekung" },
+    { id: "ubun_cekung", label: "Ubun-ubun Cekung" },
+    { id: "mata_cekung", label: "Mata Cekung" },
     { id: "turgor_jelek", label: "Kulit Perut Dicubit Lambat Kembali" },
     { id: "tidak_mau_minum", label: "Tidak Mau Minum > 6 Jam" },
   ];
@@ -32,6 +33,13 @@ export default function SOSClient({ ageMonths }: { ageMonths: number }) {
   }
 
   function runTriage() {
+    // Suhu kosong/NaN tidak boleh lolos ke status hijau secara diam-diam.
+    if (!Number.isFinite(temp) || temp < 30 || temp > 45) {
+      setTempError("Masukkan suhu tubuh yang valid (30–45 °C) sebelum menjalankan analisa.");
+      return;
+    }
+    setTempError("");
+
     // 1. FAKTOR RISIKO TINGGI (MERAH)
     if (ageMonths < 3 && temp >= 38) {
       return setResult({
@@ -107,10 +115,10 @@ export default function SOSClient({ ageMonths }: { ageMonths: number }) {
   }
 
   function reset() {
-    setStep(0);
     setResult(null);
     setSelectedSymptoms([]);
     setTemp(36.5);
+    setTempError("");
   }
 
   return (
@@ -172,16 +180,20 @@ export default function SOSClient({ ageMonths }: { ageMonths: number }) {
             <div style={{ marginBottom: 32 }}>
               <h3 style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "1.2rem", marginBottom: 16 }}>1. Input Suhu Anak</h3>
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <input 
-                  type="number" 
-                  step="0.1" 
-                  value={temp}
-                  onChange={(e) => setTemp(parseFloat(e.target.value))}
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number.isFinite(temp) ? temp : ""}
+                  onChange={(e) => {
+                    if (e.target.value === "") { setTemp(NaN); return; }
+                    setTemp(parseFloat(e.target.value));
+                  }}
                   className="input-field" 
                   style={{ fontSize: "1.5rem", textAlign: "center", fontWeight: 800 }}
                 />
                 <span style={{ fontSize: "1.5rem", color: "#8896b3" }}>°C</span>
               </div>
+              {tempError && <p style={{ color: "#f87171", fontSize: "0.85rem", fontWeight: 600, marginTop: 10 }}>{tempError}</p>}
             </div>
 
             <div style={{ marginBottom: 40 }}>

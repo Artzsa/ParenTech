@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HeartPulse, ChevronRight, MessageCircle, HelpCircle, History, Sparkles, AlertCircle, Smile } from "lucide-react";
+import { HeartPulse, MessageCircle, History, Smile } from "lucide-react";
 
 const EPDS_QUESTIONS = [
   { text: "Saya mampu tertawa dan melihat sisi lucu dari berbagai hal.", options: ["Sama seperti biasanya", "Sekarang tidak begitu banyak", "Sangat kurang sekarang", "Tidak bisa sama sekali"] },
@@ -29,7 +29,7 @@ export default function WellnessClient({ initialLogs }: { initialLogs: WellnessL
   const [showSurvey, setShowSurvey] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
-  const [loading, setLoading] = useState(false);
+
   const [result, setResult] = useState<{ score: number; level: string; msg: string } | null>(null);
 
   async function finishSurvey(finalAnswers: number[]) {
@@ -37,7 +37,11 @@ export default function WellnessClient({ initialLogs }: { initialLogs: WellnessL
     let level = "Sehat";
     let msg = "Kondisi mental Bunda/Ayah tampak stabil. Tetap jaga kesehatan dan istirahat yang cukup ya!";
 
-    if (totalScore >= 13) {
+    // Item ke-10 EPDS (pikiran menyakiti diri) selalu dieskalasi, berapa pun skor totalnya.
+    if (finalAnswers[9] > 0) {
+      level = "Perlu Dukungan Segera";
+      msg = "Jawaban Anda menunjukkan adanya pikiran untuk menyakiti diri. Anda tidak sendiri — segera hubungi orang terdekat, psikolog, atau fasilitas kesehatan terdekat. Dalam keadaan darurat hubungi 112 atau layanan SEJIWA di 119 (ekstensi 8). Jika Anda merasa tidak aman, jangan menunggu dan minta bantuan sekarang.";
+    } else if (totalScore >= 13) {
       level = "Risiko Tinggi";
       msg = "Bunda/Ayah mungkin sedang mengalami stres berat atau Baby Blues. Sangat disarankan untuk bercerita ke pasangan atau berkonsultasi dengan psikolog.";
     } else if (totalScore >= 10) {
@@ -45,7 +49,6 @@ export default function WellnessClient({ initialLogs }: { initialLogs: WellnessL
       msg = "Bunda/Ayah tampak sedikit lelah secara mental. Cobalah luangkan waktu untuk diri sendiri (me-time) sejenak.";
     }
 
-    setLoading(true);
     try {
       const res = await fetch("/api/wellness", {
         method: "POST",
@@ -59,8 +62,6 @@ export default function WellnessClient({ initialLogs }: { initialLogs: WellnessL
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -131,13 +132,13 @@ export default function WellnessClient({ initialLogs }: { initialLogs: WellnessL
           </motion.div>
         ) : result ? (
           <motion.div key="result" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-card" style={{ padding: 40, textAlign: "center" }}>
-            <div style={{ fontSize: 64, marginBottom: 20 }}>{result.score >= 13 ? "🧡" : result.score >= 10 ? "💛" : "💚"}</div>
+            <div style={{ fontSize: 64, marginBottom: 20 }}>{result.level === "Perlu Dukungan Segera" ? "🚨" : result.score >= 13 ? "🧡" : result.score >= 10 ? "💛" : "💚"}</div>
             <h2 style={{ fontFamily: "Nunito", fontWeight: 900, fontSize: "2rem" }}>Skor: {result.score}</h2>
             <p style={{ fontWeight: 700, color: result.score >= 10 ? "#fbbf24" : "#10b981", marginBottom: 16 }}>{result.level}</p>
             <p style={{ color: "#8896b3", lineHeight: 1.7, marginBottom: 32, maxWidth: 500, margin: "0 auto 32px" }}>{result.msg}</p>
             
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {result.score >= 10 && (
+              {(result.score >= 10 || result.level === "Perlu Dukungan Segera") && (
                 <button className="btn-primary" style={{ justifyContent: "center" }}>
                   <MessageCircle size={18} /> Cari Teman Cerita
                 </button>

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { calculateGrowth, getAgeInMonths } from "@/lib/who-calculator";
+import { calculateGrowth, getAgeInMonthsAt } from "@/lib/who-calculator";
 import { getSession } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -15,9 +15,23 @@ export async function POST(req: NextRequest) {
     });
     if (!child) return NextResponse.json({ success: false, error: "Anak tidak ditemukan atau akses ditolak" }, { status: 404 });
 
+    const weightNum = parseFloat(weight);
+    const heightNum = parseFloat(height);
     const measuredDate = new Date(measuredAt);
-    const tempAgeMs = measuredDate.getTime() - new Date(child.birthdate).getTime();
-    const ageMonthsAtMeasurement = Math.floor(tempAgeMs / (1000 * 60 * 60 * 24 * 30.44));
+    if (
+      !Number.isFinite(weightNum) || weightNum <= 0 ||
+      !Number.isFinite(heightNum) || heightNum <= 0 ||
+      Number.isNaN(measuredDate.getTime()) ||
+      measuredDate.getTime() < new Date(child.birthdate).getTime() ||
+      measuredDate.getTime() > Date.now() + 24 * 60 * 60 * 1000
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Data pengukuran tidak valid (berat/tinggi harus positif dan tanggal ukur masuk akal)" },
+        { status: 400 }
+      );
+    }
+
+    const ageMonthsAtMeasurement = getAgeInMonthsAt(child.birthdate, measuredDate);
 
     const growth = calculateGrowth(
       ageMonthsAtMeasurement,

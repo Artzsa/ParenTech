@@ -158,42 +158,52 @@ const recipes = [
 async function main() {
   console.log('🌱 Seeding database ParenTech...')
 
-  // Seed default child (Kashafa)
-  const child = await prisma.child.upsert({
-    where: { id: 'kashafa-01' },
-    update: {},
-    create: {
-      id: 'kashafa-01',
-      name: 'Kashafa',
-      birthdate: new Date('2023-06-15'), // ~30 bulan dari April 2026
-      gender: 'male',
-    }
-  })
+  // PENTING: seed bersifat idempotent dan TIDAK memakai deleteMany().
+  // Menghapus baris master akan ikut menghapus MilestoneLog/ImmunizationLog
+  // semua anak lewat onDelete: Cascade. Sebagai gantinya, cari baris yang sudah
+  // ada lewat natural key lalu update; baris baru dibuat bila belum ada.
+  // Seed aman dijalankan berulang kali.
 
-  console.log(`✅ Anak: ${child.name}`)
-
-  // Seed milestones
-  await prisma.milestone.deleteMany()
+  // Seed milestones (natural key: rentang usia + kategori + teks CDC)
   for (const ms of milestones) {
-    await prisma.milestone.create({ data: ms })
+    const existing = await prisma.milestone.findFirst({
+      where: {
+        ageMonthMin: ms.ageMonthMin,
+        ageMonthMax: ms.ageMonthMax,
+        category: ms.category,
+        textCDC: ms.textCDC,
+      },
+    })
+    if (existing) {
+      await prisma.milestone.update({ where: { id: existing.id }, data: ms })
+    } else {
+      await prisma.milestone.create({ data: ms })
+    }
   }
-  console.log(`✅ Milestone: ${milestones.length} data berhasil di-seed`)
+  const milestoneCount = await prisma.milestone.count()
+  console.log(`✅ Milestone: ${milestoneCount} baris di database`)
 
-  // Seed immunizations
-  await prisma.immunization.deleteMany()
+  // Seed immunizations (natural key: nama)
   for (const imm of immunizations) {
-    await prisma.immunization.create({ data: imm })
+    await prisma.immunization.upsert({
+      where: { name: imm.name },
+      update: imm,
+      create: imm,
+    })
   }
   console.log(`✅ Imunisasi: ${immunizations.length} data berhasil di-seed`)
 
-  // Seed recipes
-  await prisma.recipe.deleteMany()
+  // Seed recipes (natural key: judul). Resep seed bersifat global (parentId null)
+  // dan hanya dibuat bila belum ada agar resep hasil generate user tidak tertimpa.
   for (const r of recipes) {
-    await prisma.recipe.create({ data: r })
+    const existing = await prisma.recipe.findFirst({ where: { title: r.title, parentId: null } })
+    if (!existing) {
+      await prisma.recipe.create({ data: { ...r, parentId: null } })
+    }
   }
-  console.log(`✅ Resep: ${recipes.length} data berhasil di-seed`)
+  console.log(`✅ Resep bawaan: ${recipes.length} data berhasil di-seed`)
 
-  console.log('🎉 Database siap, Bang! ParenTech ready to go.')
+  console.log('🎉 Database siap! ParenTech ready to go.')
 }
 
 main()

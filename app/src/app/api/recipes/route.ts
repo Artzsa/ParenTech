@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { getSession } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
@@ -11,7 +12,8 @@ export async function GET(req: NextRequest) {
     const age = searchParams.get("age") ? parseInt(searchParams.get("age")!) : null;
     const category = searchParams.get("category");
 
-    const where: any = {};
+    // Hanya resep bawaan/global dan resep milik user ini.
+    const where: Prisma.RecipeWhereInput = { OR: [{ parentId: null }, { parentId: session.userId }] };
     if (age !== null) {
       where.ageMinMonths = { lte: age };
       where.ageMaxMonths = { gte: age };

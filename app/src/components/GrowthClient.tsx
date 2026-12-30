@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { TrendingUp, Plus, Trash2, Scale, Ruler, Calendar } from "lucide-react";
+import { Plus, Trash2, Scale, Ruler, Calendar } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, ReferenceLine, Legend,
+  ResponsiveContainer, Legend,
 } from "recharts";
-import { calculateGrowth, formatAge, getStatusDisplay } from "@/lib/who-calculator";
+import { calculateGrowth, formatAge, getAgeInMonthsAt, getStatusDisplay } from "@/lib/who-calculator";
 import { predictGrowth } from "@/lib/prediction";
-import { AlertCircle, TrendingDown, ShieldAlert, Info } from "lucide-react";
+import { ShieldAlert, Info } from "lucide-react";
 
 type GrowthLog = {
   id: string;
@@ -42,22 +42,19 @@ export default function GrowthClient({ child, ageMonths, growthLogs: initialLogs
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"weight" | "height">("weight");
-  const [mounted, setMounted] = useState(false);
+  // false di server, true setelah hydration — tanpa state+effect.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     weight: "",
     height: "",
     headCirc: "",
-    measuredAt: "",
-  });
-
-  useEffect(() => {
-    setForm(prev => ({ ...prev, measuredAt: new Date().toISOString().split("T")[0] }));
-  }, []);
+    measuredAt: new Date().toISOString().split("T")[0],
+  }));
 
   const [previewResult, setPreviewResult] = useState<ReturnType<typeof calculateGrowth> | null>(null);
 
@@ -68,7 +65,7 @@ export default function GrowthClient({ child, ageMonths, growthLogs: initialLogs
     const updated = { ...form, [name]: value };
     if (updated.weight && updated.height) {
       const measDate = new Date(updated.measuredAt);
-      const tempAge = Math.floor((measDate.getTime() - new Date(child.birthdate).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+      const tempAge = getAgeInMonthsAt(child.birthdate, measDate);
       const res = calculateGrowth(tempAge, parseFloat(updated.weight), parseFloat(updated.height), child.gender as "male" | "female");
       setPreviewResult(res);
     } else {
@@ -109,7 +106,7 @@ export default function GrowthClient({ child, ageMonths, growthLogs: initialLogs
   const latest = logs[logs.length - 1];
   const chartData = logs.map((log) => {
     const measDate = new Date(log.measuredAt);
-    const ageAtMeas = Math.floor((measDate.getTime() - new Date(child.birthdate).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+    const ageAtMeas = getAgeInMonthsAt(child.birthdate, measDate);
     return {
       name: formatAge(ageAtMeas),
       berat: log.weight,
@@ -121,21 +118,21 @@ export default function GrowthClient({ child, ageMonths, growthLogs: initialLogs
 
   // PREDICTION LOGIC (3-6 Months ahead)
   let predictionResult: { status: 'normal' | 'waspada' | 'stunting', msg: string, reco: string, zScore: number } | null = null;
-  const predictionData: any[] = [];
+  const predictionData: Array<{ name: string; beratPred: number; tinggiPred: number; isPrediction: boolean }> = [];
 
   if (logs.length >= 3) {
     const lastLog = logs[logs.length - 1];
     const measDate = new Date(lastLog.measuredAt);
-    const lastAge = Math.floor((measDate.getTime() - new Date(child.birthdate).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+    const lastAge = getAgeInMonthsAt(child.birthdate, measDate);
     
     const heightPoints = logs.map(l => {
       const d = new Date(l.measuredAt);
-      const a = Math.floor((d.getTime() - new Date(child.birthdate).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+      const a = getAgeInMonthsAt(child.birthdate, d);
       return { x: a, y: l.height };
     });
     const weightPoints = logs.map(l => {
       const d = new Date(l.measuredAt);
-      const a = Math.floor((d.getTime() - new Date(child.birthdate).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+      const a = getAgeInMonthsAt(child.birthdate, d);
       return { x: a, y: l.weight };
     });
 
@@ -187,7 +184,7 @@ export default function GrowthClient({ child, ageMonths, growthLogs: initialLogs
   const combinedData = [...chartData, ...predictionData];
 
   const statusInfo = latest
-    ? getStatusDisplay((latest.status as "normal" | "stunting" | "underweight" | "overweight" | "obese" | "wasting" | "severely_underweight" | "severe_stunting") ?? "normal")
+    ? getStatusDisplay((latest.status as "normal" | "stunting" | "underweight" | "overweight" | "obese" | "wasting" | "severe_wasting" | "severely_underweight" | "severe_stunting") ?? "normal")
     : null;
 
   return (
@@ -277,7 +274,7 @@ export default function GrowthClient({ child, ageMonths, growthLogs: initialLogs
           <div style={{ fontSize: 48, marginBottom: 12 }} className="animate-float">⚖️</div>
           <h3 style={{ fontFamily: "Nunito", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>Belum ada data pengukuran</h3>
           <p style={{ color: "var(--color-text-secondary)", fontFamily: "Inter", fontSize: "0.85rem" }}>
-            Klik "Input Pengukuran" untuk mulai track pertumbuhan {child.name}!
+            Klik &quot;Input Pengukuran&quot; untuk mulai track pertumbuhan {child.name}!
           </p>
         </motion.div>
       )}
@@ -484,7 +481,7 @@ export default function GrowthClient({ child, ageMonths, growthLogs: initialLogs
               </thead>
               <tbody>
                 {[...logs].reverse().map((log) => {
-                  const sd = getStatusDisplay((log.status as "normal" | "stunting" | "underweight" | "overweight" | "obese" | "wasting" | "severely_underweight" | "severe_stunting") ?? "normal");
+                  const sd = getStatusDisplay((log.status as "normal" | "stunting" | "underweight" | "overweight" | "obese" | "wasting" | "severe_wasting" | "severely_underweight" | "severe_stunting") ?? "normal");
                   return (
                     <tr key={log.id} style={{ borderBottom: "1px solid rgba(148,163,184,0.1)" }}>
                       <td style={{ padding: "10px 12px", fontFamily: "Inter", fontSize: "0.82rem", color: "var(--color-text-secondary)" }}>

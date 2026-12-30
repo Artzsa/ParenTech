@@ -109,13 +109,31 @@ const cardVariants: Variants = {
 };
 
 export default function DashboardClient({ data: initialData }: { data: DashboardData }) {
-  const [data, setData] = useState<DashboardData>(initialData);
-  const [isOffline, setIsOffline] = useState(false);
+  // Fallback cache dibaca sekali saat initialisasi state (bukan di effect)
+  // agar tidak memicu cascading render.
+  const [data] = useState<DashboardData>(() => {
+    if (initialData) return initialData;
+    if (typeof window === "undefined") return null;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith("parentech_cache")) {
+          const cache = localStorage.getItem(key);
+          if (cache) return JSON.parse(cache) as DashboardData;
+        }
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  });
+  const [isOffline, setIsOffline] = useState(() => !initialData);
 
   useEffect(() => {
-    // Save to cache for offline mode
-    if (initialData) {
-      localStorage.setItem("parentech_cache", JSON.stringify(initialData));
+    // Save to cache for offline mode — key per-anak agar cache tidak tertukar
+    // antar-anak/akun di perangkat yang sama.
+    if (initialData?.child?.id) {
+      localStorage.setItem(`parentech_cache:${initialData.child.id}`, JSON.stringify(initialData));
     }
     
     const handleOffline = () => setIsOffline(true);
@@ -130,16 +148,6 @@ export default function DashboardClient({ data: initialData }: { data: Dashboard
     };
   }, [initialData]);
 
-  // Load from cache if initial data is missing
-  useEffect(() => {
-    if (!initialData) {
-      const cache = localStorage.getItem("parentech_cache");
-      if (cache) {
-        setData(JSON.parse(cache));
-        setIsOffline(true);
-      }
-    }
-  }, [initialData]);
   if (!data) {
     return (
       <div

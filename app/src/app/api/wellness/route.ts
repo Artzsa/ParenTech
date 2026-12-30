@@ -9,6 +9,10 @@ export async function POST(req: Request) {
 
     const { score, notes } = await req.json();
 
+    if (!Number.isInteger(score) || score < 0 || score > 30) {
+      return NextResponse.json({ error: "Skor wellness harus bilangan bulat 0-30" }, { status: 400 });
+    }
+
     const log = await prisma.mentalHealthLog.create({
       data: {
         parentId: session.userId,
@@ -18,7 +22,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, log });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Gagal menyimpan data" }, { status: 500 });
   }
 }
@@ -34,7 +38,7 @@ export async function GET() {
     });
 
     return NextResponse.json({ logs });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Gagal mengambil data" }, { status: 500 });
   }
 }
